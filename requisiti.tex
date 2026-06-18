@@ -1,0 +1,60 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{a4paper, margin=2cm}
+
+\title{\textbf{Requisiti di Sistema e Casi d'Uso}\\ \large Progetto "Coinquilini App" \\ Esame di Ingegneria del Software}
+\author{Il tuo Nome Cognome - Matricola XXXXXX}
+\date{A.A. 2025/2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduzione e Scope}
+Il seguente documento definisce i requisiti per l'applicativo web "Coinquilini App". In conformità con le specifiche del progetto per un gruppo composto da 1 persona, lo scope del presente documento è focalizzato esclusivamente su due casi d'uso principali end-to-end. Altre funzionalità presenti nel software finale esulano dal perimetro di questa documentazione.
+
+\section{Requisiti Funzionali}
+I requisiti funzionali descrivono le operazioni core dell'applicativo, suddivisi nei due casi d'uso principali.
+
+\subsection{UC1: Autenticazione Utente (Login)}
+\begin{itemize}
+    \item \textbf{Descrizione:} Il sistema deve permettere a un coinquilino registrato di effettuare l'accesso per essere identificato.
+    \item \textbf{Flusso Positivo:} L'utente inserisce email e password corrette. Il sistema verifica le credenziali tramite l'hash nel database e garantisce l'accesso alla dashboard.
+    \item \textbf{Flusso di Errore:} L'utente inserisce una password non corretta o un'email inesistente. Il sistema nega l'accesso e restituisce un messaggio di errore all'interfaccia.
+\end{itemize}
+
+\subsection{UC2: Completamento Task e Assegnazione Punti}
+\begin{itemize}
+    \item \textbf{Descrizione:} Il sistema deve permettere a un utente autenticato di contrassegnare un compito a lui assegnato come completato, aggiornando il suo punteggio totale.
+    \item \textbf{Flusso Positivo:} L'utente seleziona un task attivo assegnato a lui e clicca su "Completato". Il sistema aggiorna lo stato del task nel database e incrementa il punteggio dell'utente.
+    \item \textbf{Flusso di Errore:} L'utente tenta di completare un task assegnato a un altro coinquilino o già precedentemente chiuso. Il sistema blocca l'operazione nel database e notifica l'errore, lasciando invariato il punteggio.
+\end{itemize}
+
+\section{Requisiti Non Funzionali}
+\begin{itemize}
+    \item \textbf{RNF1 (Architettura):} Il backend deve essere implementato in Node.js, rispettando i principi SOLID, con particolare attenzione al Single Responsibility Principle (SRP) e al Dependency Inversion Principle (DIP) per la separazione tra logica di routing e accesso al database.
+    \item \textbf{RNF2 (Database):} La persistenza dei dati deve essere garantita tramite un database relazionale MySQL.
+    \item \textbf{RNF3 (Interfaccia):} Il frontend deve essere responsive e interfacciarsi al backend in modo asincrono.
+\end{itemize}
+
+\section{Criteri di Accettazione (Acceptance Criteria)}
+\begin{itemize}
+    \item \textbf{CA1:} Il codice sorgente Node.js deve essere coperto da test unitari specifici per i flussi core (positivi e di errore) di UC1 e UC2.
+    \item \textbf{CA2:} Il sistema non deve mai salvare né trasmettere le password in chiaro, utilizzando la libreria \textit{bcrypt} per il controllo degli hash.
+    \item \textbf{CA3:} Il progetto deve poter essere compilato e avviato con un singolo comando (es. \textit{npm start}) accompagnato da un file \textit{README} esaustivo.
+\end{itemize}
+
+\section{Diagramma dei Casi d'Uso (UML)}
+% NOTA: Il professore richiede l'uso di PlantUML per generare il diagramma in PDF e includerlo qui.
+Di seguito è riportato il diagramma UML che modella le interazioni dell'attore (Coinquilino) con il sistema.
+
+\begin{center}
+    % \includegraphics[width=0.7\textwidth]{uml/use_cases.pdf}
+    \textit{(Spazio riservato all'inclusione del PDF generato tramite PlantUML)}
+\end{center}
+
+\end{document}

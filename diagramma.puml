@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Coinquilino" as C
+
+package "Coinquilini App" {
+  usecase "UC1: Autenticazione (Login)" as UC1
+  usecase "UC2: Completamento Task e Punti" as UC2
+}
+
+C --> UC1 : "Inserisce credenziali"
+C --> UC2 : "Segna come completato"
+
+note right of UC1
+  Flusso d'errore:
+  Credenziali errate
+end note
+
+note right of UC2
+  Flusso d'errore:
+  Task di un altro utente
+end note
+
+@enduml
