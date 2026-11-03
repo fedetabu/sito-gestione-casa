@@ -1,0 +1,103 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+
+\title{\textbf{Documentazione di Progetto: Coinquilini App} \\ \large Esame di Ingegneria del Software}
+\author{Gruppo X - [Tuo Nome]}
+\date{Anno Accademico 2025-2026}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduzione}
+Il presente documento descrive l'architettura, i requisiti e i casi d'uso principali del progetto "Coinquilini App". Al fine di mantenere lo scope focalizzato e garantire la coerenza end-to-end richiesta, il progetto documenta e implementa esclusivamente due casi d'uso core.
+
+\section{Requisiti di Sistema}
+
+\subsection{Requisiti Funzionali (RF)}
+\begin{itemize}
+    \item \textbf{RF1 - Autenticazione:} Il sistema deve permettere agli utenti pre-registrati di effettuare il login tramite username e password.
+    \item \textbf{RF2 - Completamento Task:} Il sistema deve permettere all'utente di segnare come "completato" un task a lui assegnato.
+    \item \textbf{RF3 - Assegnazione Punti:} Contestualmente al completamento di un task, il sistema deve accreditare automaticamente i punti previsti all'utente.
+\end{itemize}
+
+\subsection{Requisiti Non Funzionali (RNF)}
+\begin{itemize}
+    \item \textbf{RNF1 - Sicurezza (Hashing):} Le password degli utenti devono essere salvate nel database esclusivamente sotto forma di hash utilizzando la libreria \textit{bcrypt}.
+    \item \textbf{RNF2 - Sicurezza (Autorizzazione/IDOR):} Il sistema deve validare a livello di Service Logico che l'utente che richiede il completamento di un task sia l'effettivo assegnatario.
+    \item \textbf{RNF3 - Transazionalità (ACID):} Il completamento del task e l'assegnazione dei punti devono avvenire in un'unica transazione atomica a livello di database.
+    \item \textbf{RNF4 - Architettura (SOLID):} Il codice backend deve applicare il principio di Inversione delle Dipendenze (DIP) per isolare la logica di business dall'infrastruttura di persistenza.
+\end{itemize}
+
+\section{Acceptance Criteria}
+I criteri di accettazione sono definiti nel formato \textit{Given-When-Then}.
+
+\subsection{Caso d'Uso 1: Login}
+\textbf{Scenario 1 : Login effettuato con successo (Flusso positivo)}
+\begin{itemize}
+\item \textbf{Given:} Un utente pre-registrato nel database.
+\item \textbf{When:} L'utente inserisce username e password corretti.
+\item \textbf{Then:} Il sistema verifica l'hash crittografico, autentica l'utente e restituisce i dati del profilo escludendo la password (HTTP 200).
+\end{itemize}
+\textbf{Scenario 2: Login fallito per credenziali errate (Flusso d'errore)}
+\begin{itemize}
+    \item \textbf{Given:} Un utente registrato nel sistema.
+    \item \textbf{When:} L'utente tenta l'accesso con una password errata.
+    \item \textbf{Then:} Il sistema rifiuta l'accesso restituendo l'errore "Credenziali non valide" (HTTP 401).
+\end{itemize}
+
+\subsection{Caso d'Uso 2: Completamento Task}
+\textbf{Scenario 1: Completamento autorizzato e transazione punti (Flusso positivo)}
+\begin{itemize}
+    \item \textbf{Given:} Un utente autenticato e un task assegnato a lui con stato "da\_fare".
+    \item \textbf{When:} L'utente richiede il completamento del task.
+    \item \textbf{Then:} Il sistema aggiorna lo stato in "completato", incrementa i punti dell'utente e conferma il successo (HTTP 200).
+\end{itemize}
+\textbf{Scenario 2: Tentativo non autorizzato (IDOR) (Flusso d'errore)}
+\begin{itemize}
+    \item \textbf{Given:} Un utente autenticato "Utente A".
+    \item \textbf{When:} L'utente A tenta di completare un task assegnato all'"Utente B".
+    \item \textbf{Then:} Il sistema blocca l'operazione, la transazione sul database non viene inizializzata, e restituisce l'errore "Non autorizzato" (HTTP 403).
+\end{itemize}
+
+\section{Diagrammi UML}
+Di seguito si riportano i diagrammi di sequenza che illustrano l'interazione tra i componenti architetturali (Controller, Service, Repository) progettati secondo i principi SOLID.
+
+\begin{figure}[H]
+    \centering
+    % Sostituisci il path con il tuo PDF generato da PlantUML
+    \includegraphics[width=0.9\textwidth]{login.png}
+    \caption{Diagramma di Sequenza: Caso d'Uso Autenticazione}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    % Sostituisci il path con il tuo PDF generato da PlantUML
+    \includegraphics[width=0.9\textwidth]{task.png}
+    \caption{Diagramma di Sequenza: Caso d'Uso Completamento Task}
+\end{figure}
+
+\section{Matrice di Tracciabilità e Testing}
+La seguente tabella illustra la tracciabilità end-to-end tra Requisiti, Classi coinvolte e relative suite di Test Unitari implementate con il framework Jest.
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|c|X|X|X|}
+        \hline
+        \textbf{ID Req} & \textbf{Componenti Backend} & \textbf{Caso di Test (Jest)} & \textbf{Esito} \\ \hline
+        RF1, RNF1 & \texttt{AuthService}, \texttt{AuthController}, \texttt{UserRepository} & Login successo / Credenziali errate & PASS \\ \hline
+        RF2, RF3, RNF3 & \texttt{TaskService}, \texttt{TaskController}, \texttt{TaskRepository} & Aggiornamento stato e assegnazione punti & PASS \\ \hline
+        RNF2 & \texttt{TaskService} & Blocco tentativo completamento non autorizzato (IDOR) & PASS \\ \hline
+    \end{tabularx}
+    \caption{Tracciabilità Requisiti - Codice - Test}
+\end{table}
+
+\end{document}
